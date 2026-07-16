@@ -17,30 +17,25 @@ Backend REST desarrollado en Spring Boot para la gestión integral de un consult
 
 ## Requisitos Previos
 
-- Java 17+
-- Maven 3.8+
-- PostgreSQL 14+
+- Docker y Docker Compose
 - Cuenta Gmail con contraseña de aplicación (para recordatorios)
 
 ## Configuración
 
-### 1. Crear la base de datos
-
-```sql
-CREATE DATABASE CpShalom;
-```
-
-### 2. Configurar variables de entorno
+### 1. Configurar variables de entorno
 
 Crear el archivo `.env` en la raíz del proyecto:
 
 ```env
+# Base de datos PostgreSQL
 SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/CpShalom
 SPRING_DATASOURCE_USERNAME=postgres
 SPRING_DATASOURCE_PASSWORD=postgres
 
+# JWT
 JWT_SECRET=EKYiK8NqbjuWrrdLDVhEvEuG7zllT4B3IfYiqNy4IRxFje8EbFyB2d9AOIMDYeqM
 
+# Correo (recordatorios automáticos)
 SPRING_MAIL_HOST=smtp.gmail.com
 SPRING_MAIL_PORT=587
 SPRING_MAIL_USERNAME=tu_correo@gmail.com
@@ -49,13 +44,26 @@ SPRING_MAIL_PASSWORD=tu_app_password_de_gmail
 
 > **Nota**: `SPRING_MAIL_PASSWORD` debe ser una *contraseña de aplicación* de Google. Generarla en: Cuenta Google → Seguridad → Verificación en dos pasos → Contraseñas de aplicaciones.
 
-### 3. Ejecutar
+### 2. Ejecutar con Docker Compose
 
 ```bash
-mvn spring-boot:run
+docker compose up --build
 ```
 
-El servidor arranca en `http://localhost:8080`. Las tablas se crean automáticamente (`ddl-auto=update`).
+Esto levanta dos servicios:
+
+| Servicio | Descripción |
+|----------|-------------|
+| `db` | PostgreSQL 16, expuesto en `localhost:5432` |
+| `app` | Backend Spring Boot, expuesto en `localhost:8080` |
+
+El servidor arranca en `http://localhost:8080`. Las tablas se crean automáticamente (`ddl-auto=update`). Los documentos clínicos subidos se persisten en `./documentos` (montado como volumen en `/app/documentos`).
+
+Para detener los contenedores:
+
+```bash
+docker compose down
+```
 
 ## Autenticación
 
