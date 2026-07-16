@@ -65,6 +65,19 @@ Para detener los contenedores:
 docker compose down
 ```
 
+## Usuario por Defecto
+
+Al iniciar la aplicación por primera vez, si no existe ningún usuario `admin`, se crea automáticamente:
+
+| Campo | Valor |
+|-------|-------|
+| Username | `admin` |
+| Password | `Admin123!` |
+| Correo | `admin@consultorio.com` |
+| Rol | `ADMIN` |
+
+> Se recomienda cambiar la contraseña tras el primer login en producción.
+
 ## Autenticación
 
 Todas las rutas (excepto `/usuarios/login`) requieren un token JWT en el header:
