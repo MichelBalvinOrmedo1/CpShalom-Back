@@ -1,0 +1,9 @@
+{
+  "properties": [
+    {
+      "name": "app.documentos.directorio",
+      "type": "java.lang.String",
+      "description": "Directorio base donde se almacenan los documentos clínicos subidos."
+    }
+  ]
+}
