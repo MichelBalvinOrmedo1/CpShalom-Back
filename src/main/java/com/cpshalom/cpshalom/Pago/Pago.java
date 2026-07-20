@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import com.cpshalom.cpshalom.AtencionMedica.AtencionMedica;
+import com.cpshalom.cpshalom.Cita.Cita;
 import com.cpshalom.cpshalom.enums.EstadoPago;
 import com.cpshalom.cpshalom.enums.MetodoPago;
 
@@ -37,8 +37,8 @@ public class Pago {
     private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_atencion", nullable = false, unique = true)
-    private AtencionMedica atencionMedica;
+    @JoinColumn(name = "id_cita", nullable = false, unique = true)
+    private Cita cita;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal monto;

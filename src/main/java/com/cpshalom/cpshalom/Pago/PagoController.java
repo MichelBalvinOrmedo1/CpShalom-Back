@@ -38,9 +38,9 @@ public class PagoController {
         return ResponseEntity.ok(ApiResponse.success(pagoService.getById(id)));
     }
 
-    @GetMapping(ApiPaths.Pago.BY_ATENCION)
-    public ResponseEntity<ApiResponse<PagoDTO>> getByAtencion(@PathVariable UUID idAtencion) {
-        return ResponseEntity.ok(ApiResponse.success(pagoService.getByAtencion(idAtencion)));
+    @GetMapping(ApiPaths.Pago.BY_CITA)
+    public ResponseEntity<ApiResponse<PagoDTO>> getByCita(@PathVariable UUID idCita) {
+        return ResponseEntity.ok(ApiResponse.success(pagoService.getByCita(idCita)));
     }
 
     @GetMapping("/estado")

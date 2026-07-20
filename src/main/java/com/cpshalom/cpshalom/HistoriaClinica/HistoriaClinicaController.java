@@ -37,7 +37,7 @@ public class HistoriaClinicaController {
     }
 
     @GetMapping(ApiPaths.HistoriaClinica.BY_PACIENTE)
-    public ResponseEntity<ApiResponse<HistoriaClinicaDTO>> getByPaciente(@PathVariable UUID idPaciente) {
+    public ResponseEntity<ApiResponse<List<HistoriaClinicaDTO>>> getByPaciente(@PathVariable UUID idPaciente) {
         return ResponseEntity.ok(ApiResponse.success(historiaClinicaService.getByPaciente(idPaciente)));
     }
 

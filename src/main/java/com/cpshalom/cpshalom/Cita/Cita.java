@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.cpshalom.cpshalom.Paciente.Paciente;
 import com.cpshalom.cpshalom.Profesional.Profesional;
+import com.cpshalom.cpshalom.Servicio.Servicio;
 import com.cpshalom.cpshalom.enums.EstadoCita;
 import com.cpshalom.cpshalom.enums.TipoCita;
 
@@ -44,6 +45,10 @@ public class Cita {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_profesional", nullable = false)
     private Profesional profesional;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_servicio", nullable = false)
+    private Servicio servicio;
 
     @Column(nullable = false)
     private LocalDate fechaCita;

@@ -1,5 +1,6 @@
 package com.cpshalom.cpshalom.Cita;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -24,6 +25,9 @@ public class CitaDTO {
     private UUID idProfesional;
     private String nombresProfesional;
     private String apellidosProfesional;
+    private UUID idServicio;
+    private String nombreServicio;
+    private BigDecimal costoServicio;
     private LocalDate fechaCita;
     private LocalTime horaCita;
     private EstadoCita estadoCita;

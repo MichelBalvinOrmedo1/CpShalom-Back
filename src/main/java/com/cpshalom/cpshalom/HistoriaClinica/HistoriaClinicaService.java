@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cpshalom.cpshalom.Paciente.Paciente;
 import com.cpshalom.cpshalom.Paciente.PacienteService;
-import com.cpshalom.cpshalom.exception.BadRequestException;
 import com.cpshalom.cpshalom.exception.NotFoundException;
 
 @Service
@@ -35,30 +34,19 @@ public class HistoriaClinicaService {
     }
 
     @Transactional(readOnly = true)
-    public HistoriaClinicaDTO getByPaciente(UUID idPaciente) {
+    public List<HistoriaClinicaDTO> getByPaciente(UUID idPaciente) {
         pacienteService.findOrThrow(idPaciente);
-        return historiaClinicaRepository.findByPacienteId(idPaciente)
-                .map(this::toDTO)
-                .orElseThrow(() -> new NotFoundException("Historia clínica no encontrada para el paciente: " + idPaciente));
+        return historiaClinicaRepository.findByPacienteIdOrderByFechaCreacionDesc(idPaciente)
+                .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public HistoriaClinicaDTO create(HistoriaClinicaRequest request) {
         Paciente paciente = pacienteService.findOrThrow(request.getIdPaciente());
 
-        if (historiaClinicaRepository.existsByPacienteId(request.getIdPaciente())) {
-            throw new BadRequestException("El paciente ya tiene una historia clínica registrada");
-        }
+        HistoriaClinica historia = crearParaPaciente(paciente, request.getAntecedentes(),
+                request.getDiagnostico(), request.getTratamiento(), request.getObservaciones());
 
-        HistoriaClinica historia = HistoriaClinica.builder()
-                .paciente(paciente)
-                .fechaCreacion(LocalDateTime.now())
-                .antecedentes(request.getAntecedentes())
-                .diagnostico(request.getDiagnostico())
-                .tratamiento(request.getTratamiento())
-                .observaciones(request.getObservaciones())
-                .build();
-
-        return toDTO(historiaClinicaRepository.save(historia));
+        return toDTO(historia);
     }
 
     public HistoriaClinicaDTO update(UUID id, HistoriaClinicaRequest request) {
@@ -70,6 +58,20 @@ public class HistoriaClinicaService {
         historia.setObservaciones(request.getObservaciones());
 
         return toDTO(historiaClinicaRepository.save(historia));
+    }
+
+    public HistoriaClinica crearParaPaciente(Paciente paciente, String antecedentes, String diagnostico,
+            String tratamiento, String observaciones) {
+        HistoriaClinica historia = HistoriaClinica.builder()
+                .paciente(paciente)
+                .fechaCreacion(LocalDateTime.now())
+                .antecedentes(antecedentes)
+                .diagnostico(diagnostico)
+                .tratamiento(tratamiento)
+                .observaciones(observaciones)
+                .build();
+
+        return historiaClinicaRepository.save(historia);
     }
 
     public HistoriaClinica findOrThrow(UUID id) {
@@ -91,4 +93,3 @@ public class HistoriaClinicaService {
                 .build();
     }
 }
-

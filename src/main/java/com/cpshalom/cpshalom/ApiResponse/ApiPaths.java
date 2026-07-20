@@ -66,7 +66,7 @@ public final class ApiPaths {
     public static final class Pago {
         public static final String BASE = "/pagos";
         public static final String BY_ID = "/{id}";
-        public static final String BY_ATENCION = "/atencion/{idAtencion}";
+        public static final String BY_CITA = "/cita/{idCita}";
     }
 
     public static final class Servicio {

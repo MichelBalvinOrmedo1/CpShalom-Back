@@ -11,8 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cpshalom.cpshalom.Paciente.Paciente;
 import com.cpshalom.cpshalom.Paciente.PacienteService;
+import com.cpshalom.cpshalom.Pago.PagoRepository;
 import com.cpshalom.cpshalom.Profesional.Profesional;
 import com.cpshalom.cpshalom.Profesional.ProfesionalService;
+import com.cpshalom.cpshalom.Servicio.Servicio;
+import com.cpshalom.cpshalom.Servicio.ServicioService;
 import com.cpshalom.cpshalom.Usuario.Role;
 import com.cpshalom.cpshalom.Usuario.Usuario;
 import com.cpshalom.cpshalom.Usuario.UsuarioService;
@@ -33,6 +36,12 @@ public class CitaService {
 
     @Autowired
     private ProfesionalService profesionalService;
+
+    @Autowired
+    private ServicioService servicioService;
+
+    @Autowired
+    private PagoRepository pagoRepository;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -89,6 +98,7 @@ public class CitaService {
     public CitaDTO create(CitaRequest request) {
         Paciente paciente = pacienteService.findOrThrow(request.getIdPaciente());
         Profesional profesional = profesionalService.findOrThrow(request.getIdProfesional());
+        Servicio servicio = servicioService.findOrThrow(request.getIdServicio());
 
         boolean conflicto = citaRepository.existsByProfesionalIdAndFechaCitaAndHoraCita(
                 request.getIdProfesional(), request.getFechaCita(), request.getHoraCita());
@@ -99,6 +109,7 @@ public class CitaService {
         Cita cita = Cita.builder()
                 .paciente(paciente)
                 .profesional(profesional)
+                .servicio(servicio)
                 .fechaCita(request.getFechaCita())
                 .horaCita(request.getHoraCita())
                 .tipoCita(request.getTipoCita())
@@ -116,8 +127,15 @@ public class CitaService {
             throw new BadRequestException("No se puede modificar una cita cancelada");
         }
 
+        boolean cambiaServicio = !cita.getServicio().getId().equals(request.getIdServicio());
+        if (cambiaServicio && pagoRepository.existsByCitaId(id)) {
+            throw new BadRequestException(
+                    "No se puede cambiar el servicio de una cita que ya tiene un pago registrado");
+        }
+
         cita.setPaciente(pacienteService.findOrThrow(request.getIdPaciente()));
         cita.setProfesional(profesionalService.findOrThrow(request.getIdProfesional()));
+        cita.setServicio(servicioService.findOrThrow(request.getIdServicio()));
         cita.setFechaCita(request.getFechaCita());
         cita.setHoraCita(request.getHoraCita());
         cita.setTipoCita(request.getTipoCita());
@@ -177,6 +195,9 @@ public class CitaService {
                 .idProfesional(c.getProfesional().getId())
                 .nombresProfesional(c.getProfesional().getNombres())
                 .apellidosProfesional(c.getProfesional().getApellidos())
+                .idServicio(c.getServicio().getId())
+                .nombreServicio(c.getServicio().getNombreServicio())
+                .costoServicio(c.getServicio().getCosto())
                 .fechaCita(c.getFechaCita())
                 .horaCita(c.getHoraCita())
                 .estadoCita(c.getEstadoCita())

@@ -17,10 +17,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PagoRequest {
 
-    @NotNull(message = "La atención médica es obligatoria")
-    private UUID idAtencion;
+    @NotNull(message = "La cita es obligatoria")
+    private UUID idCita;
 
-    @NotNull(message = "El monto es obligatorio")
     @DecimalMin(value = "0.01", message = "El monto debe ser mayor a 0")
     private BigDecimal monto;
 
@@ -29,4 +28,3 @@ public class PagoRequest {
 
     private EstadoPago estadoPago;
 }
-

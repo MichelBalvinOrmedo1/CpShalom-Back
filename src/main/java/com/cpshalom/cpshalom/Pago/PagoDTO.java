@@ -18,14 +18,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PagoDTO {
     private UUID id;
-    private UUID idAtencion;
+    private UUID idCita;
     private UUID idPaciente;
     private String nombresPaciente;
     private String apellidosPaciente;
+    private UUID idServicio;
     private String nombreServicio;
     private BigDecimal monto;
     private LocalDateTime fechaPago;
     private MetodoPago metodoPago;
     private EstadoPago estadoPago;
 }
-

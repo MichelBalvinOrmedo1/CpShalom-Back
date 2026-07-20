@@ -13,12 +13,13 @@ import com.cpshalom.cpshalom.Cita.Cita;
 import com.cpshalom.cpshalom.Cita.CitaService;
 import com.cpshalom.cpshalom.HistoriaClinica.HistoriaClinica;
 import com.cpshalom.cpshalom.HistoriaClinica.HistoriaClinicaService;
-import com.cpshalom.cpshalom.Servicio.Servicio;
-import com.cpshalom.cpshalom.Servicio.ServicioService;
+import com.cpshalom.cpshalom.Pago.Pago;
+import com.cpshalom.cpshalom.Pago.PagoRepository;
 import com.cpshalom.cpshalom.Usuario.Role;
 import com.cpshalom.cpshalom.Usuario.Usuario;
 import com.cpshalom.cpshalom.Usuario.UsuarioService;
 import com.cpshalom.cpshalom.enums.EstadoCita;
+import com.cpshalom.cpshalom.enums.EstadoPago;
 import com.cpshalom.cpshalom.exception.BadRequestException;
 import com.cpshalom.cpshalom.exception.NotFoundException;
 import com.cpshalom.cpshalom.exception.UnauthorizedException;
@@ -37,7 +38,7 @@ public class AtencionMedicaService {
     private HistoriaClinicaService historiaClinicaService;
 
     @Autowired
-    private ServicioService servicioService;
+    private PagoRepository pagoRepository;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -84,17 +85,23 @@ public class AtencionMedicaService {
             throw new BadRequestException("Ya existe una atención médica registrada para esta cita");
         }
 
-        HistoriaClinica historiaClinica = historiaClinicaService.findOrThrow(request.getIdHistoria());
-
-        Servicio servicio = null;
-        if (request.getIdServicio() != null) {
-            servicio = servicioService.findOrThrow(request.getIdServicio());
+        Pago pago = pagoRepository.findByCitaId(request.getIdCita())
+                .orElseThrow(() -> new BadRequestException(
+                        "No se puede registrar la atención: la cita no tiene un pago registrado"));
+        if (pago.getEstadoPago() != EstadoPago.PAGADO) {
+            throw new BadRequestException(
+                    "No se puede registrar la atención: el pago de la cita debe estar en estado PAGADO (actual: "
+                            + pago.getEstadoPago() + ")");
         }
+
+        HistoriaClinica historiaClinica = historiaClinicaService.crearParaPaciente(cita.getPaciente(),
+                request.getAntecedentes(), request.getDiagnostico(), request.getTratamiento(),
+                request.getObservaciones());
 
         AtencionMedica atencion = AtencionMedica.builder()
                 .cita(cita)
                 .historiaClinica(historiaClinica)
-                .servicio(servicio)
+                .servicio(cita.getServicio())
                 .fechaAtencion(LocalDateTime.now())
                 .motivoConsulta(request.getMotivoConsulta())
                 .evolucion(request.getEvolucion())
@@ -108,12 +115,6 @@ public class AtencionMedicaService {
 
     public AtencionMedicaDTO update(UUID id, AtencionMedicaRequest request) {
         AtencionMedica atencion = findOrThrow(id);
-
-        if (request.getIdServicio() != null) {
-            atencion.setServicio(servicioService.findOrThrow(request.getIdServicio()));
-        } else {
-            atencion.setServicio(null);
-        }
 
         atencion.setMotivoConsulta(request.getMotivoConsulta());
         atencion.setEvolucion(request.getEvolucion());

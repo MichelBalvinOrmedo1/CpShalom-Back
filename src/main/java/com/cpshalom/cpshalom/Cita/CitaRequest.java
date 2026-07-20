@@ -22,6 +22,9 @@ public class CitaRequest {
     @NotNull(message = "El profesional es obligatorio")
     private UUID idProfesional;
 
+    @NotNull(message = "El servicio es obligatorio")
+    private UUID idServicio;
+
     @NotNull(message = "La fecha de la cita es obligatoria")
     private LocalDate fechaCita;
 

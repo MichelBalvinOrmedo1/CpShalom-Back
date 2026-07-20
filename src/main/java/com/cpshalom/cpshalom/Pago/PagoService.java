@@ -9,11 +9,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.cpshalom.cpshalom.AtencionMedica.AtencionMedica;
-import com.cpshalom.cpshalom.AtencionMedica.AtencionMedicaService;
+import com.cpshalom.cpshalom.Cita.Cita;
+import com.cpshalom.cpshalom.Cita.CitaService;
+import com.cpshalom.cpshalom.Usuario.Role;
+import com.cpshalom.cpshalom.Usuario.Usuario;
+import com.cpshalom.cpshalom.Usuario.UsuarioService;
+import com.cpshalom.cpshalom.enums.EstadoCita;
 import com.cpshalom.cpshalom.enums.EstadoPago;
 import com.cpshalom.cpshalom.exception.BadRequestException;
 import com.cpshalom.cpshalom.exception.NotFoundException;
+import com.cpshalom.cpshalom.exception.UnauthorizedException;
 
 @Service
 @Transactional
@@ -23,40 +28,52 @@ public class PagoService {
     private PagoRepository pagoRepository;
 
     @Autowired
-    private AtencionMedicaService atencionMedicaService;
+    private CitaService citaService;
+
+    @Autowired
+    private UsuarioService usuarioService;
 
     @Transactional(readOnly = true)
     public List<PagoDTO> getAll() {
+        requireCaja();
         return pagoRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public PagoDTO getById(UUID id) {
+        requireCaja();
         return toDTO(findOrThrow(id));
     }
 
     @Transactional(readOnly = true)
-    public PagoDTO getByAtencion(UUID idAtencion) {
-        return pagoRepository.findByAtencionMedicaId(idAtencion)
+    public PagoDTO getByCita(UUID idCita) {
+        requireCaja();
+        return pagoRepository.findByCitaId(idCita)
                 .map(this::toDTO)
-                .orElseThrow(() -> new NotFoundException("No existe pago para la atención: " + idAtencion));
+                .orElseThrow(() -> new NotFoundException("No existe pago para la cita: " + idCita));
     }
 
     @Transactional(readOnly = true)
     public List<PagoDTO> getByEstado(EstadoPago estadoPago) {
+        requireCaja();
         return pagoRepository.findByEstadoPago(estadoPago).stream().map(this::toDTO).collect(Collectors.toList());
     }
 
     public PagoDTO create(PagoRequest request) {
-        AtencionMedica atencion = atencionMedicaService.findOrThrow(request.getIdAtencion());
+        requireCaja();
 
-        if (pagoRepository.existsByAtencionMedicaId(request.getIdAtencion())) {
-            throw new BadRequestException("Ya existe un pago registrado para esta atención médica");
+        Cita cita = citaService.findOrThrow(request.getIdCita());
+
+        if (cita.getEstadoCita() == EstadoCita.CANCELADA) {
+            throw new BadRequestException("No se puede registrar un pago para una cita cancelada");
+        }
+        if (pagoRepository.existsByCitaId(request.getIdCita())) {
+            throw new BadRequestException("Ya existe un pago registrado para esta cita");
         }
 
         Pago pago = Pago.builder()
-                .atencionMedica(atencion)
-                .monto(request.getMonto())
+                .cita(cita)
+                .monto(request.getMonto() != null ? request.getMonto() : cita.getServicio().getCosto())
                 .fechaPago(LocalDateTime.now())
                 .metodoPago(request.getMetodoPago())
                 .estadoPago(request.getEstadoPago() != null ? request.getEstadoPago() : EstadoPago.PAGADO)
@@ -66,9 +83,13 @@ public class PagoService {
     }
 
     public PagoDTO update(UUID id, PagoRequest request) {
+        requireCaja();
+
         Pago pago = findOrThrow(id);
 
-        pago.setMonto(request.getMonto());
+        if (request.getMonto() != null) {
+            pago.setMonto(request.getMonto());
+        }
         pago.setMetodoPago(request.getMetodoPago());
         if (request.getEstadoPago() != null) pago.setEstadoPago(request.getEstadoPago());
 
@@ -80,15 +101,23 @@ public class PagoService {
                 .orElseThrow(() -> new NotFoundException("Pago no encontrado con id: " + id));
     }
 
+    private void requireCaja() {
+        Usuario usuario = usuarioService.getAuthenticatedUser();
+        if (usuario.getRole() != Role.ADMIN && usuario.getRole() != Role.ADMINISTRATIVO) {
+            throw new UnauthorizedException("Solo el personal de caja (ADMIN/ADMINISTRATIVO) puede gestionar pagos");
+        }
+    }
+
     private PagoDTO toDTO(Pago p) {
-        AtencionMedica a = p.getAtencionMedica();
+        Cita c = p.getCita();
         return PagoDTO.builder()
                 .id(p.getId())
-                .idAtencion(a.getId())
-                .idPaciente(a.getCita().getPaciente().getId())
-                .nombresPaciente(a.getCita().getPaciente().getNombres())
-                .apellidosPaciente(a.getCita().getPaciente().getApellidos())
-                .nombreServicio(a.getServicio() != null ? a.getServicio().getNombreServicio() : null)
+                .idCita(c.getId())
+                .idPaciente(c.getPaciente().getId())
+                .nombresPaciente(c.getPaciente().getNombres())
+                .apellidosPaciente(c.getPaciente().getApellidos())
+                .idServicio(c.getServicio().getId())
+                .nombreServicio(c.getServicio().getNombreServicio())
                 .monto(p.getMonto())
                 .fechaPago(p.getFechaPago())
                 .metodoPago(p.getMetodoPago())
@@ -96,4 +125,3 @@ public class PagoService {
                 .build();
     }
 }
-

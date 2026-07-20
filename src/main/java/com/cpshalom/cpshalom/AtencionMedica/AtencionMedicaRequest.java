@@ -15,12 +15,12 @@ public class AtencionMedicaRequest {
     @NotNull(message = "La cita es obligatoria")
     private UUID idCita;
 
-    @NotNull(message = "La historia clínica es obligatoria")
-    private UUID idHistoria;
-
-    private UUID idServicio;
     private String motivoConsulta;
     private String evolucion;
     private String recomendaciones;
-}
 
+    private String antecedentes;
+    private String diagnostico;
+    private String tratamiento;
+    private String observaciones;
+}
